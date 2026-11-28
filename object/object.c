@@ -252,3 +252,29 @@ void array_get(const object_t *obj, size_t index, void *out) {
             return;
     }
 }
+
+void array_pop(const object_t *obj, void *out) {
+    if (obj == NULL || obj->type != OBJ_ARRAY) return;
+
+    object_array_t *array = obj->data.v_object_array;
+    if (array == NULL || array->size == 0) return;
+
+    size_t last = array->size - 1;
+
+    switch (array->type) {
+        case(INTEGER_ARRAY):
+            if (out != NULL)
+                *(int *)out = ((int *)array->objects)[last];
+            ((int *)array->objects)[last] = 0;
+            break;
+        case(FLOAT_ARRAY):
+            if (out != NULL)
+                *(float *)out = ((float *)array->objects)[last];
+            ((float *)array->objects)[last] = 0.0f;
+            break;
+        default:
+            return;
+    }
+
+    array->size--;
+}
