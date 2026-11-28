@@ -48,6 +48,6 @@ void array_add_at(const object_t *obj, size_t index, const void *value);
 void array_get(const object_t *obj, size_t index, const void *dst);
 void array_remove_at(const object_t *obj, size_t index);
 void array_pop(const object_t *obj);
-void array_size(const object_t *obj);
+int array_size(const object_t *obj);
 
 #endif
