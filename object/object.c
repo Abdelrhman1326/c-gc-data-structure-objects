@@ -1,6 +1,6 @@
+#include <stdint.h> // SIZE_MAX
 #include <stdlib.h>
 #include <string.h>
-#include <stdint.h>  // SIZE_MAX
 
 #include "object.h"
 
@@ -54,8 +54,7 @@ object_t *object_new_string(const char *value, size_t size) {
 }
 
 object_t *object_new_object_array(array_type_t type, size_t capacity) {
-    if (type != INTEGER_ARRAY && type != FLOAT_ARRAY)
-        return NULL;
+    if (type != INTEGER_ARRAY && type != FLOAT_ARRAY) return NULL;
 
     object_t *obj = object_alloc(OBJ_ARRAY);
     if (obj == NULL) return NULL;
@@ -72,9 +71,7 @@ object_t *object_new_object_array(array_type_t type, size_t capacity) {
         capacity = 4;
     }
 
-    size_t element_size = type == INTEGER_ARRAY
-    ? sizeof(int)
-    : sizeof(float);
+    size_t element_size = type == INTEGER_ARRAY ? sizeof(int) : sizeof(float);
 
     objects = calloc(capacity, element_size);
 
@@ -104,28 +101,24 @@ void array_add_at(const object_t *obj, size_t index, const void *value) {
     size_t element_size;
 
     switch (array->type) {
-        case INTEGER_ARRAY:
-            element_size = sizeof(int);
-            break;
+    case INTEGER_ARRAY:
+        element_size = sizeof(int);
+        break;
 
-        case FLOAT_ARRAY:
-            element_size = sizeof(float);
-            break;
+    case FLOAT_ARRAY:
+        element_size = sizeof(float);
+        break;
 
-        default:
-            return;
+    default:
+        return;
     }
 
     // Grow if necessary
     if (array->size == array->capacity) {
-        size_t new_capacity = array->capacity == 0
-            ? 4
-            : array->capacity * 2;
+        size_t new_capacity = array->capacity == 0 ? 4 : array->capacity * 2;
 
-        void *new_objects = realloc(
-            array->objects,
-            new_capacity * element_size
-        );
+        void *new_objects =
+            realloc(array->objects, new_capacity * element_size);
 
         if (new_objects == NULL) return;
 
@@ -162,16 +155,16 @@ void array_set(const object_t *obj, size_t index, const void *value) {
     if (array == NULL || array->objects == NULL || index >= array->size) return;
 
     switch (array->type) {
-        case (INTEGER_ARRAY):
-            ((int *)array->objects)[index] = *(const int *)value;
-            break;
+    case (INTEGER_ARRAY):
+        ((int *)array->objects)[index] = *(const int *)value;
+        break;
 
-        case (FLOAT_ARRAY):
-            ((float *)array->objects)[index] = *(const float *)value;
-            break;
+    case (FLOAT_ARRAY):
+        ((float *)array->objects)[index] = *(const float *)value;
+        break;
 
-        default:
-            return;
+    default:
+        return;
     }
 }
 
@@ -179,36 +172,31 @@ void array_append(const object_t *obj, const void *value) {
     if (obj == NULL || value == NULL || obj->type != OBJ_ARRAY) return;
 
     object_array_t *array = obj->data.v_object_array;
-    if (array->type != INTEGER_ARRAY && array->type != FLOAT_ARRAY)
-        return;
+    if (array->type != INTEGER_ARRAY && array->type != FLOAT_ARRAY) return;
 
     if (array->size < array->capacity) {
         switch (array->type) {
-            case(INTEGER_ARRAY):
-                ((int *)array->objects)[array->size] = *(const int *)value;
-                break;
-            case(FLOAT_ARRAY):
-                ((float *)array->objects)[array->size] = *(const float *)value;
-                break;
-            default:
-                return;
+        case (INTEGER_ARRAY):
+            ((int *)array->objects)[array->size] = *(const int *)value;
+            break;
+        case (FLOAT_ARRAY):
+            ((float *)array->objects)[array->size] = *(const float *)value;
+            break;
+        default:
+            return;
         }
 
         array->size++;
     } else {
         // expand the size before appending
 
-        size_t element_size = array->type == INTEGER_ARRAY
-            ? sizeof(int)
-            : sizeof(float);
+        size_t element_size =
+            array->type == INTEGER_ARRAY ? sizeof(int) : sizeof(float);
 
-        if (array->capacity > SIZE_MAX / (element_size * 2))
-            return;
+        if (array->capacity > SIZE_MAX / (element_size * 2)) return;
 
-        void *new_objects = realloc(
-            array->objects,
-            array->capacity * 2 * element_size
-        );
+        void *new_objects =
+            realloc(array->objects, array->capacity * 2 * element_size);
 
         if (new_objects == NULL) {
             return;
@@ -218,14 +206,14 @@ void array_append(const object_t *obj, const void *value) {
         array->capacity = array->capacity * 2;
 
         switch (array->type) {
-            case(INTEGER_ARRAY):
-                ((int *)array->objects)[array->size] = *(const int *)value;
-                break;
-            case(FLOAT_ARRAY):
-                ((float *)array->objects)[array->size] = *(const float *)value;
-                break;
-            default:
-                return;
+        case (INTEGER_ARRAY):
+            ((int *)array->objects)[array->size] = *(const int *)value;
+            break;
+        case (FLOAT_ARRAY):
+            ((float *)array->objects)[array->size] = *(const float *)value;
+            break;
+        default:
+            return;
         }
 
         array->size++;
@@ -239,17 +227,17 @@ void array_get(const object_t *obj, size_t index, void *out) {
     if (array == NULL || index >= array->size) return;
 
     switch (array->type) {
-        case(INTEGER_ARRAY):
-            // void* out holds the address of the user's pointer (an int **)
-            // cast it to int **, dereference once to reach the user's pointer,
-            // and store the element's address in it
-            *(int **)out = &((int *)array->objects)[index];
-            break;
-        case(FLOAT_ARRAY):
-            *(float **)out = &((float *)array->objects)[index];
-            break;
-        default:
-            return;
+    case (INTEGER_ARRAY):
+        // void* out holds the address of the user's pointer (an int **)
+        // cast it to int **, dereference once to reach the user's pointer,
+        // and store the element's address in it
+        *(int **)out = &((int *)array->objects)[index];
+        break;
+    case (FLOAT_ARRAY):
+        *(float **)out = &((float *)array->objects)[index];
+        break;
+    default:
+        return;
     }
 }
 
@@ -262,18 +250,16 @@ void array_pop(const object_t *obj, void *out) {
     size_t last = array->size - 1;
 
     switch (array->type) {
-        case(INTEGER_ARRAY):
-            if (out != NULL)
-                *(int *)out = ((int *)array->objects)[last];
-            ((int *)array->objects)[last] = 0;
-            break;
-        case(FLOAT_ARRAY):
-            if (out != NULL)
-                *(float *)out = ((float *)array->objects)[last];
-            ((float *)array->objects)[last] = 0.0f;
-            break;
-        default:
-            return;
+    case (INTEGER_ARRAY):
+        if (out != NULL) *(int *)out = ((int *)array->objects)[last];
+        ((int *)array->objects)[last] = 0;
+        break;
+    case (FLOAT_ARRAY):
+        if (out != NULL) *(float *)out = ((float *)array->objects)[last];
+        ((float *)array->objects)[last] = 0.0f;
+        break;
+    default:
+        return;
     }
 
     array->size--;
