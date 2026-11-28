@@ -1,0 +1,1 @@
+clang-format -i object/*.c object/*.h
