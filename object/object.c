@@ -231,3 +231,24 @@ void array_append(const object_t *obj, const void *value) {
         array->size++;
     }
 }
+
+void array_get(const object_t *obj, size_t index, void *out) {
+    if (obj == NULL || out == NULL || obj->type != OBJ_ARRAY) return;
+
+    object_array_t *array = obj->data.v_object_array;
+    if (array == NULL || index >= array->size) return;
+
+    switch (array->type) {
+        case(INTEGER_ARRAY):
+            // void* out holds the address of the user's pointer (an int **)
+            // cast it to int **, dereference once to reach the user's pointer,
+            // and store the element's address in it
+            *(int **)out = &((int *)array->objects)[index];
+            break;
+        case(FLOAT_ARRAY):
+            *(float **)out = &((float *)array->objects)[index];
+            break;
+        default:
+            return;
+    }
+}
