@@ -1,3 +1,4 @@
+#include <limits.h> // INT_MAX
 #include <stdint.h> // SIZE_MAX
 #include <stdlib.h>
 #include <string.h>
@@ -287,4 +288,14 @@ void array_remove_at(const object_t *obj, size_t index) {
     }
 
     array->size--;
+}
+
+int array_size(const object_t *obj) {
+    if (obj == NULL || obj->type != OBJ_ARRAY) return -1;
+
+    object_array_t *array = obj->data.v_object_array;
+    if (array == NULL) return -1;
+    if (array->size > INT_MAX) return -1;
+
+    return (int)array->size;
 }
