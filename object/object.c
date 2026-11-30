@@ -264,3 +264,27 @@ void array_pop(const object_t *obj, void *out) {
 
     array->size--;
 }
+
+void array_remove_at(const object_t *obj, size_t index) {
+    if (obj == NULL || obj->type != OBJ_ARRAY) return;
+
+    object_array_t *array = obj->data.v_object_array;
+    if (array == NULL || array->objects == NULL || index >= array->size) return;
+
+    switch (array->type) {
+    case (INTEGER_ARRAY):
+        for (size_t i = index + 1; i < array->size; i++)
+            ((int *)array->objects)[i - 1] = ((int *)array->objects)[i];
+        break;
+
+    case (FLOAT_ARRAY):
+        for (size_t i = index + 1; i < array->size; i++)
+            ((float *)array->objects)[i - 1] = ((float *)array->objects)[i];
+        break;
+
+    default:
+        return;
+    }
+
+    array->size--;
+}

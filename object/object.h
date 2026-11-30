@@ -46,7 +46,7 @@ void array_set(const object_t *obj, size_t index, const void *value);
 void array_append(const object_t *obj, const void *value);
 void array_add_at(const object_t *obj, size_t index, const void *value);
 void array_get(const object_t *obj, size_t index, void *out);
-void array_remove_at(const object_t *obj, size_t index); // TODO
+void array_remove_at(const object_t *obj, size_t index);
 void array_pop(const object_t *obj, void *out);
 int array_size(const object_t *obj); // TODO
 
