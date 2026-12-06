@@ -48,6 +48,6 @@ void array_add_at(const object_t *obj, size_t index, const void *value); // TODO
 void array_get(const object_t *obj, size_t index, void *out);
 void array_remove_at(const object_t *obj, size_t index); // TODO: SUPPORT STRINGS (OBJ_STRING)
 void array_pop(const object_t *obj, void *out); // TODO: SUPPORT STRINGS (OBJ_STRING)
-int array_size(const object_t *obj); // TODO: SUPPORT STRINGS (OBJ_STRING)
+int array_size(const object_t *obj);
 
 #endif
