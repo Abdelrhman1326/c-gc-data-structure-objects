@@ -159,16 +159,23 @@ void array_set(const object_t *obj, size_t index, const void *value) {
     if (array == NULL || array->objects == NULL || index >= array->size) return;
 
     switch (array->type) {
-    case (INTEGER_ARRAY):
-        ((int *)array->objects)[index] = *(const int *)value;
-        break;
-
-    case (FLOAT_ARRAY):
-        ((float *)array->objects)[index] = *(const float *)value;
-        break;
-
-    default:
-        return;
+        case INTEGER_ARRAY:
+            ((int *)array->objects)[index] = *(const int *)value;
+            break;
+        case FLOAT_ARRAY:
+            ((float *)array->objects)[index] = *(const float *)value;
+            break;
+        case STRING_ARRAY: {
+            char **target = &((char **)array->objects)[index];
+            char *new_string = *(char **)value;
+            size_t len = strlen(new_string);
+            char *copy = malloc(len + 1);
+            if (copy == NULL) return;
+            memcpy(copy, new_string, len + 1);
+            free(*target);
+            *target = copy;
+            break;
+        }
     }
 }
 
@@ -180,10 +187,10 @@ void array_append(const object_t *obj, const void *value) {
 
     if (array->size < array->capacity) {
         switch (array->type) {
-        case (INTEGER_ARRAY):
+        case INTEGER_ARRAY:
             ((int *)array->objects)[array->size] = *(const int *)value;
             break;
-        case (FLOAT_ARRAY):
+        case FLOAT_ARRAY:
             ((float *)array->objects)[array->size] = *(const float *)value;
             break;
         default:
@@ -210,10 +217,10 @@ void array_append(const object_t *obj, const void *value) {
         array->capacity = array->capacity * 2;
 
         switch (array->type) {
-        case (INTEGER_ARRAY):
+        case INTEGER_ARRAY:
             ((int *)array->objects)[array->size] = *(const int *)value;
             break;
-        case (FLOAT_ARRAY):
+        case FLOAT_ARRAY:
             ((float *)array->objects)[array->size] = *(const float *)value;
             break;
         default:
@@ -258,11 +265,11 @@ void array_pop(const object_t *obj, void *out) {
     size_t last = array->size - 1;
 
     switch (array->type) {
-    case (INTEGER_ARRAY):
+    case INTEGER_ARRAY:
         if (out != NULL) *(int *)out = ((int *)array->objects)[last];
         ((int *)array->objects)[last] = 0;
         break;
-    case (FLOAT_ARRAY):
+    case FLOAT_ARRAY:
         if (out != NULL) *(float *)out = ((float *)array->objects)[last];
         ((float *)array->objects)[last] = 0.0f;
         break;
@@ -280,12 +287,12 @@ void array_remove_at(const object_t *obj, size_t index) {
     if (array == NULL || array->objects == NULL || index >= array->size) return;
 
     switch (array->type) {
-    case (INTEGER_ARRAY):
+    case INTEGER_ARRAY:
         for (size_t i = index + 1; i < array->size; i++)
             ((int *)array->objects)[i - 1] = ((int *)array->objects)[i];
         break;
 
-    case (FLOAT_ARRAY):
+    case FLOAT_ARRAY:
         for (size_t i = index + 1; i < array->size; i++)
             ((float *)array->objects)[i - 1] = ((float *)array->objects)[i];
         break;

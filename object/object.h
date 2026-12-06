@@ -42,7 +42,7 @@ object_t *object_new_float(float value);
 object_t *object_new_string(const char *value, size_t size);
 object_t *object_new_object_array(array_type_t type, size_t capacity);
 
-void array_set(const object_t *obj, size_t index, const void *value); // TODO: SUPPORT STRINGS (OBJ_STRING)
+void array_set(const object_t *obj, size_t index, const void *value);
 void array_append(const object_t *obj, const void *value); // TODO: SUPPORT STRINGS (OBJ_STRING)
 void array_add_at(const object_t *obj, size_t index, const void *value); // TODO: SUPPORT STRINGS (OBJ_STRING)
 void array_get(const object_t *obj, size_t index, void *out);
