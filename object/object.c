@@ -231,17 +231,21 @@ void array_get(const object_t *obj, size_t index, void *out) {
     if (array == NULL || index >= array->size) return;
 
     switch (array->type) {
-    case (INTEGER_ARRAY):
-        // void* out holds the address of the user's pointer (an int **)
-        // cast it to int **, dereference once to reach the user's pointer,
-        // and store the element's address in it
-        *(int **)out = &((int *)array->objects)[index];
-        break;
-    case (FLOAT_ARRAY):
-        *(float **)out = &((float *)array->objects)[index];
-        break;
-    default:
-        return;
+        case INTEGER_ARRAY:
+            // void* out holds the address of the user's pointer (an int **)
+            // cast it to int **, dereference once to reach the user's pointer,
+            // and store the element's address in it
+            *(int **)out = &((int *)array->objects)[index];
+            break;
+        case FLOAT_ARRAY:
+            *(float **)out = &((float *)array->objects)[index];
+            break;
+        case STRING_ARRAY:
+            // objects is a char ** (array of char *)
+            // out holds the address of the user's pointer (a char ***),
+            // so store the address of element `index` (a char **) in it
+            *(char ***)out = &((char **)array->objects)[index];
+            break;
     }
 }
 
