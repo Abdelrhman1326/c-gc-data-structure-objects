@@ -112,6 +112,7 @@ void array_add_at(const object_t *obj, size_t index, const void *value) {
 
     object_array_t *array = obj->data.v_object_array;
     if (array == NULL || index > array->size) return;
+    if (array->type == STRING_ARRAY && *(const char **)value == NULL) return;
 
     size_t element_size;
 
@@ -162,7 +163,19 @@ void array_add_at(const object_t *obj, size_t index, const void *value) {
             items[index] = *(const float *)value;
             break;
         }
-        case STRING_ARRAY: { // TODO: SUPPORT (char *)
+        case STRING_ARRAY: {
+            char **items = array->objects;
+            size_t len = strlen(*(const char **)value);
+            // allocate heap space for the new char *
+            char *copy = malloc((sizeof(char) * len) + 1);
+            if (copy == NULL) return;
+            memcpy(copy, *((const char **)value), (sizeof(char) * len) + 1); // (dst, src, size) // copy the passed (char *) to the allocated heap memory
+
+            // each index of the array has a char *, and the array itself is a pointer
+            // we have char **, we dont have to remove and reallocate spaces, just change the indices of the pointers
+            for (size_t i = array->size; i > index; i--)
+                items[i] = items[i - 1];
+            ((char **)array->objects)[index] = copy; // make the index point to the new char *
             break;
         }
         default:
