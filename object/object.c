@@ -55,7 +55,8 @@ object_t *object_new_string(const char *value, size_t size) {
 }
 
 object_t *object_new_object_array(array_type_t type, size_t capacity) {
-    if (type != INTEGER_ARRAY && type != FLOAT_ARRAY) return NULL;
+    if (type != INTEGER_ARRAY && type != FLOAT_ARRAY && type != STRING_ARRAY)
+        return NULL;
 
     object_t *obj = object_alloc(OBJ_ARRAY);
     if (obj == NULL) return NULL;
@@ -72,7 +73,9 @@ object_t *object_new_object_array(array_type_t type, size_t capacity) {
         capacity = 4;
     }
 
-    size_t element_size = type == INTEGER_ARRAY ? sizeof(int) : sizeof(float);
+    size_t element_size = type == INTEGER_ARRAY ? sizeof(int)
+                          : type == FLOAT_ARRAY ? sizeof(float)
+                                                : sizeof(char *);
 
     objects = calloc(capacity, element_size);
 
