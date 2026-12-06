@@ -73,9 +73,20 @@ object_t *object_new_object_array(array_type_t type, size_t capacity) {
         capacity = 4;
     }
 
-    size_t element_size = type == INTEGER_ARRAY ? sizeof(int)
-                          : type == FLOAT_ARRAY ? sizeof(float)
-                                                : sizeof(char *);
+    size_t element_size;
+
+    switch (array->type) {
+        case INTEGER_ARRAY:
+            element_size = sizeof(int);
+            break;
+        case FLOAT_ARRAY:
+            element_size = sizeof(float);
+            break;
+        case STRING_ARRAY:
+            element_size = sizeof(char *);
+        default:
+            return NULL;
+    }
 
     objects = calloc(capacity, element_size);
 
@@ -105,21 +116,23 @@ void array_add_at(const object_t *obj, size_t index, const void *value) {
     size_t element_size;
 
     switch (array->type) {
-    case INTEGER_ARRAY:
-        element_size = sizeof(int);
-        break;
-
-    case FLOAT_ARRAY:
-        element_size = sizeof(float);
-        break;
-
-    default:
-        return;
+        case INTEGER_ARRAY:
+            element_size = sizeof(int);
+            break;
+        case FLOAT_ARRAY:
+            element_size = sizeof(float);
+            break;
+        case STRING_ARRAY:
+            element_size = sizeof(char *);
+            break;
+        default:
+            return;
     }
 
     // Grow if necessary
     if (array->size == array->capacity) {
-        size_t new_capacity = array->capacity == 0 ? 4 : array->capacity * 2;
+        size_t old_capacity = array->capacity;
+        size_t new_capacity = old_capacity == 0 ? 4 : old_capacity * 2;
 
         void *new_objects =
             realloc(array->objects, new_capacity * element_size);
@@ -128,26 +141,33 @@ void array_add_at(const object_t *obj, size_t index, const void *value) {
 
         array->objects = new_objects;
         array->capacity = new_capacity;
+
+        // set all new slots to 0
+        memset((char *)new_objects + old_capacity * element_size, 0,
+               (new_capacity - old_capacity) * element_size);
     }
 
-    // Shift elements and insert
-    if (array->type == INTEGER_ARRAY) {
-        int *items = array->objects;
-
-        for (size_t i = array->size; i > index; i--)
-            items[i] = items[i - 1];
-
-        items[index] = *(const int *)value;
-
-    } else {
-        float *items = array->objects;
-
-        for (size_t i = array->size; i > index; i--)
-            items[i] = items[i - 1];
-
-        items[index] = *(const float *)value;
+    switch (array->type) {
+        case INTEGER_ARRAY: {
+            int *items = array->objects;
+            for (size_t i = array->size; i > index; i--)
+                items[i] = items[i - 1];
+            items[index] = *(const int *)value;
+            break;
+        }
+        case FLOAT_ARRAY: {
+            float *items = array->objects;
+            for (size_t i = array->size; i > index; i--)
+                items[i] = items[i - 1];
+            items[index] = *(const float *)value;
+            break;
+        }
+        case STRING_ARRAY: { // TODO: SUPPORT (char *)
+            break;
+        }
+        default:
+            return;
     }
-
     array->size++;
 }
 
