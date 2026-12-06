@@ -44,10 +44,10 @@ object_t *object_new_object_array(array_type_t type, size_t capacity);
 
 void array_set(const object_t *obj, size_t index, const void *value);
 void array_append(const object_t *obj, const void *value);
-void array_add_at(const object_t *obj, size_t index, const void *value); // TODO: SUPPORT STRINGS (OBJ_STRING)
+void array_add_at(const object_t *obj, size_t index, const void *value); // TODO: SUPPORT STRINGS (char *)
 void array_get(const object_t *obj, size_t index, void *out);
-void array_remove_at(const object_t *obj, size_t index); // TODO: SUPPORT STRINGS (OBJ_STRING)
-void array_pop(const object_t *obj, void *out); // TODO: SUPPORT STRINGS (OBJ_STRING)
+void array_remove_at(const object_t *obj, size_t index); // TODO: SUPPORT STRINGS (char *)
+void array_pop(const object_t *obj, void *out); // TODO: SUPPORT STRINGS (char *)
 int array_size(const object_t *obj);
 
 #endif
