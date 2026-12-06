@@ -183,18 +183,31 @@ void array_append(const object_t *obj, const void *value) {
     if (obj == NULL || value == NULL || obj->type != OBJ_ARRAY) return;
 
     object_array_t *array = obj->data.v_object_array;
-    if (array->type != INTEGER_ARRAY && array->type != FLOAT_ARRAY) return;
+    if (array == NULL) return;
+    if (array->type != INTEGER_ARRAY && array->type != FLOAT_ARRAY && array->type != STRING_ARRAY) return;
 
     if (array->size < array->capacity) {
         switch (array->type) {
-        case INTEGER_ARRAY:
-            ((int *)array->objects)[array->size] = *(const int *)value;
-            break;
-        case FLOAT_ARRAY:
-            ((float *)array->objects)[array->size] = *(const float *)value;
-            break;
-        default:
-            return;
+            case INTEGER_ARRAY:
+                ((int *)array->objects)[array->size] = *(const int *)value;
+                break;
+            case FLOAT_ARRAY:
+                ((float *)array->objects)[array->size] = *(const float *)value;
+                break;
+            case STRING_ARRAY: {
+                char **target = &((char **)array->objects)[array->size];
+                char *new_string = *((char **)value);
+                if (new_string == NULL) return;
+
+                size_t len = strlen(new_string);
+                char *copy = malloc(len + 1);
+                if (copy == NULL) return;
+                memcpy(copy, new_string, len + 1);
+                *target = copy;
+                break;
+            }
+            default:
+                return;
         }
 
         array->size++;
@@ -202,7 +215,7 @@ void array_append(const object_t *obj, const void *value) {
         // expand the size before appending
 
         size_t element_size =
-            array->type == INTEGER_ARRAY ? sizeof(int) : sizeof(float);
+            array->type == INTEGER_ARRAY ? sizeof(int) : array->type == FLOAT_ARRAY ? sizeof(float) : sizeof(char *);
 
         if (array->capacity > SIZE_MAX / (element_size * 2)) return;
 
@@ -213,18 +226,33 @@ void array_append(const object_t *obj, const void *value) {
             return;
         }
 
+        // the new allocated space starts at: base index + capacity * element size
+        // start index, new value, number of bytes
+        memset((char *)new_objects + array->capacity * element_size, 0, array->capacity * element_size);
         array->objects = new_objects;
         array->capacity = array->capacity * 2;
 
         switch (array->type) {
-        case INTEGER_ARRAY:
-            ((int *)array->objects)[array->size] = *(const int *)value;
-            break;
-        case FLOAT_ARRAY:
-            ((float *)array->objects)[array->size] = *(const float *)value;
-            break;
-        default:
-            return;
+            case INTEGER_ARRAY:
+                ((int *)array->objects)[array->size] = *(const int *)value;
+                break;
+            case FLOAT_ARRAY:
+                ((float *)array->objects)[array->size] = *(const float *)value;
+                break;
+            case STRING_ARRAY: {
+                char **target = &((char **)array->objects)[array->size];
+                char *new_string = *((char **)value);
+                if (new_string == NULL) return;
+
+                size_t len = strlen(new_string);
+                char *copy = malloc(len + 1);
+                if (copy == NULL) return;
+                memcpy(copy, new_string, len + 1);
+                *target = copy;
+                break;
+            }
+            default:
+                return;
         }
 
         array->size++;
